@@ -4,53 +4,69 @@
 \alias{summary.LRfit}
 \title{Summary of the analysis results}
 \usage{
-\method{summary}{LRfit}(object, tau = NULL, ref = NULL, joint.test = FALSE, ...)
+\method{summary}{LRfit}(object, tau = NULL, window = NULL, ref = NULL, joint.test = FALSE, ...)
 }
 \arguments{
 \item{object}{An object returned by \code{\link{LRfit}}.}
 
-\item{tau}{A positive real number for the follow-up time; Default is the maximum
-event time in the data.}
+\item{tau}{Optional scalar evaluation horizon. If provided, results
+are summarized over \eqn{(0, \tau]}.}
 
-\item{ref}{The label of the group to be set as the reference; Default is the
-first level by numerical or alphabetical order}
+\item{window}{Optional numeric vector of cut points defining
+comparison intervals. Intervals are formed as \eqn{(a, b]}.}
 
-\item{joint.test}{If TRUE, joint analysis with the restricted mean
-survival time (RMST) will be performed; Default is FALSE.}
+\item{ref}{The label of the group to be set as the reference.
+Default is the first level by numerical or alphabetical order.}
 
-\item{...}{Additional arguments affecting the summary produced.}
+\item{joint.test}{Logical; if \code{TRUE}, perform joint inference for
+while-alive log loss rate and log RMST. Default is \code{FALSE}.}
+
+\item{...}{Further arguments passed to or from other methods.}
 }
 \value{
 An object of class \code{summary.LRfit} with components
-
-\item{LRtab}{A \eqn{(J\times 4)}-dimensional matrix containing the inference
-results for the log-loss rate; Columns include
-\code{Estimate}, \code{Std.Err}, \code{Z value}, and \code{Pr(>|z|)}.}
-
-\item{Rtab}{A \eqn{(J\times 4)}-dimensional matrix containing the inference
-results for the log-raw cumulative loss if \code{joint.test=TRUE}; Columns include
-\code{Estimate}, \code{Std.Err}, \code{Z value}, and \code{Pr(>|z|)}.}
-
-\item{Dtab}{A \eqn{(J\times 4)}-dimensional matrix containing the inference
-results for the log-RMST if \code{joint.test=TRUE}; Columns include
-\code{Estimate}, \code{Std.Err}, \code{Z value}, and \code{Pr(>|z|)}.}
-
-\item{LRpval}{\eqn{p}-value for the \eqn{(J-1)}-df chi-square test of group difference in the
-loss rate.}
-
-\item{LRDpval}{\eqn{p}-value for the \eqn{2(J-1)}-df joint chi-square test of group difference in the
-loss rate and RMST.}
-
-\item{...}{}
+\itemize{
+  \item \code{wd_tab}: a list of interval-specific inference tables for the
+  log loss rate, with columns \code{Estimate}, \code{Std.Err},
+  \code{Z value}, and \code{Pr(>|z|)}.
+  \item \code{Dtab}: a list of interval-specific inference tables for
+  log RMST.
+  \item \code{chisq}, \code{pval}: interval-specific chi-square statistics
+  and p-values for group differences in log loss rate.
+  \item \code{joint_chisq}, \code{joint_pval}: interval-specific chi-square
+  statistics and p-values for joint inference on log loss rate and log RMST,
+  returned when \code{joint.test = TRUE}.
+  \item \code{a}, \code{b}: interval start and end times.
+  \item \code{J}: number of groups.
+  \item \code{K}: number of comparison intervals.
+  \item \code{joint.test}: logical indicator of whether joint inference
+  was requested.
+}
 }
 \description{
-Summarize the inferential results for group-specific while-alive loss rates
-and the loss rate ratios at a user-specified length of follow-up.
+Summarize inferential results for while-alive log loss rates and
+loss rate ratios over comparison intervals from an \code{LRfit} object.
+Optionally, joint inference with log RMST can also be performed.
 }
 \examples{
-#See examples for LRfit().
+data(hfaction_cpx12)
+dat <- hfaction_cpx12
+obj <- LRfit(dat$id, dat$time, dat$status, dat$trt)
+
+# overall comparison
+summary(obj)
+
+# comparison up to a fixed horizon
+summary(obj, tau = 4)
+
+# interval-specific comparison
+summary(obj, window = c(2, 4))
+
+# interval-specific comparison with joint test
+summary(obj, window = c(2, 4), joint.test = TRUE)
+
 }
 \seealso{
-\code{\link{LRfit}}, \code{\link{plot.LRfit}}.
+\code{\link{LRfit}}, \code{\link{print.summary.LRfit}},
+\code{\link{plot.LRfit}}
 }
-\keyword{LRfit}

@@ -9,11 +9,16 @@
 \arguments{
 \item{x}{An object returned by \code{\link{summary.LRfit}}.}
 
-\item{...}{Further arguments passed to or from other methods}
+\item{...}{Further arguments passed to or from other methods.}
 }
 \value{
-No return value, called for side effects.
+No return value; prints output to the console.
 }
 \description{
-Produces a printed summary of the results for the while-alive loss rate
+Print interval-specific inference results for while-alive log loss rates,
+including Wald tests, interval-specific joint tests, and point and
+interval estimates for loss rate ratios.
+}
+\seealso{
+\code{\link{summary.LRfit}}, \code{\link{LRfit}}, \code{\link{print.LRfit}}
 }

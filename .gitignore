@@ -1,9 +1,2 @@
-inst/doc
-doc
-Meta
 .Rproj.user
-.Rhistory
-.RData
-.httr-oauth
-.DS_Store
-.quarto
+inst/doc
