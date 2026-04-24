@@ -2,18 +2,46 @@
 % Please edit documentation in R/generic.R
 \name{print.LRfit}
 \alias{print.LRfit}
-\title{Print a short summary of LRfit objects}
+\title{Print method for LRfit objects}
 \usage{
-\method{print}{LRfit}(x, ...)
+\method{print}{LRfit}(x, tau = NULL, window = NULL, ...)
 }
 \arguments{
 \item{x}{An object returned by \code{\link{LRfit}}.}
 
-\item{...}{Further arguments passed to or from other methods}
+\item{tau}{Optional scalar evaluation horizon. If provided, results
+are summarized over \eqn{(0, \tau]}.}
+
+\item{window}{Optional numeric vector of cut points defining
+interval-specific summaries. Intervals are formed as \eqn{(a, b]}.}
+
+\item{...}{Further arguments passed to or from other methods.}
 }
 \value{
-No return value, called for side effects.
+No return value; prints output to the console.
 }
 \description{
-Print the results for the restricted mean times in favor of treatment.
+Display overall summary statistics and interval-specific estimates
+of while-alive loss rates for each treatment group.
+}
+\examples{
+data(hfaction_cpx12)
+dat <- hfaction_cpx12
+
+# fit the model
+obj <- LRfit(dat$id, dat$time, dat$status, dat$trt)
+
+# (1) overall summary
+print(obj)
+
+# (2) summary up to a fixed horizon
+print(obj, tau = 4)
+
+# (3) interval-specific summary
+print(obj, window = c(2, 4))
+
+}
+\seealso{
+\code{\link{LRfit}}, \code{\link{summary.LRfit}},
+\code{\link{plot.LRfit}}, \code{\link{print.summary.LRfit}}
 }

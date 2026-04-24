@@ -1,0 +1,403 @@
+---
+title: "Analysis of While-Alive Loss Rate"
+author: Heeyeong Jung, Lu Mao
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{WA}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+  \usepackage{amsmath}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## INTRODUCTION
+This vignette demonstrates the use of the `WA` package for analyzing the while-alive loss rate in the presence of a terminal event (e.g., death),  
+The package accommodates both:
+
+- **recurrent events**, where subjects may experience multiple nonfatal events over follow-up;
+
+- **nonrecurrent events**, where interest focuses on the time to the first event.
+
+The while-alive loss rate summarizes event occurrence relative to clinically relevant follow-up time.
+In recurrent settings, this corresponds to time alive, 
+whereas in the nonrecurrent setting it can be based on the time individuals remain alive and event-free.
+
+In addition, the package supports **window-specific summaries**, 
+allowing users to evaluate event occurrence over user-defined time intervals.
+
+
+
+### Data
+Let $D$ denote the survival time and write $N_D(t)=I(D\leq t)$.
+Let $N(t)$ denote the counting process for nonfatal events by time $t$.  
+In general, $N(t)$ counts the cumulative number of events, and in the nonrecurrent setting it takes values in $\{0,1\}$.
+
+
+Since death is a terminal event, we must have that $N(t)=N(t\wedge D)$, where $a\wedge b=\min(a,b)$.
+
+Let $\mathcal H(t)=\{N_D(u), N(u):0\leq u\leq t\}$ denote the event history up to time $t$.
+
+
+
+### Estimands
+Let $\mathcal L(\mathcal H)({\rm d}t)$ be a user-specified loss function 
+that measures the instantaneous loss incurred at time $t$. 
+We focus on loss functions of the form
+\begin{equation}\tag{1}
+\mathcal L(\mathcal H)({\rm d} t)=w_{N(t-)}(t){\rm d}N(t)+w^D(t){\rm d}N_D(t),
+\end{equation}
+where \(w_m(t)\) is a history-dependent weight attached to a nonfatal event
+occurring at time \(t\) after \(m\) prior events, and \(w^D(t)\) is a
+time-dependent weight attached to death at time \(t\). This scheme allows the user to assign weights 
+based not only on the type and timing of the incident event but also on past event history. 
+It can be useful, for example, if we want to make
+the loss metric more robust to patients who experience unusually large 
+numbers of events. In that case, we can specify a \(w_m(t)\) that decays with larger \(m\).
+
+The cumulative loss is then defined by $\mathcal L(\mathcal H)(t)=\int_0^t \mathcal L(\mathcal H)({\rm d}u)$.
+ With $w_m(t)\equiv w$ and $w^D(t)\equiv w^D$, 
+ for example, the cumulative loss becomes $\mathcal L(\mathcal H)(t)=wN(t)+w^DN_D(t)$, same as the weighted composite event process 
+ considered by Mao and Lin (2016).
+
+To characterize the loss profile over $[0,\tau]$ in the presence of death,
+define the while-alive loss rate by
+\begin{equation}\tag{2}
+\ell(\tau)=\frac{E\{\mathcal L(\mathcal H)(\tau)\}}{E(D\wedge\tau)}.
+\end{equation}
+
+The numerator on the right hand side of (2) is 
+the mean cumulative loss, akin to the mean cumulative frequency studied by Ghosh and Lin (2000), 
+and the denominator is the restricted mean survival time (RMST; Royston & Parmar, 2011),
+the latter of which accounts for the length of exposure. We can interpret $\ell(\tau)$ as the 
+average loss experienced per unit time alive over $[0, \tau]$.
+Using the loss function defined in (1) with $w_m(t)\equiv 1$ and $w_m^D(t)\equiv 0$
+reduces (2) to $\ell(\tau)=E\{N(\tau)\}/E(D\wedge t)$,
+the while-alive event rate for the recurrent event considered by Schmidli et al. (2021)
+and Wei et al. (2021).
+The *survival-completed* cumulative loss is defined by $L(\tau)=\ell(\tau)\tau$, 
+which can be considered roughly as the total loss over $[0,\tau]$ without being curtailed by death.
+
+For nonrecurrent events, where $N(t)\in\{0,1\}$,
+an alternative formulation uses the event-free time
+$\tilde{T} = T \wedge D$ in the denominator:
+\begin{equation}\tag{3}
+\ell_{EF}(\tau)=\frac{E\{N(\tau)\}}{E(\tilde{T}\wedge\tau)}.
+\end{equation}
+
+The numerator corresponds to the cumulative incidence function (CIF),
+which represents the probability of experiencing the event by time $\tau$
+in the presence of the competing terminal event.
+The denominator is the restricted mean event-free time,
+which accounts for the duration that individuals remain alive and at risk.
+This version quantifies the frequency of first event occurrence
+per unit time that individuals remain alive and event-free.
+
+To assess temporal patterns in event occurrence, we further consider
+window-specific summaries. For $0 \le a < b \le \tau$, define
+\begin{equation}\tag{4}
+\ell(a,b)=\frac{E\{\mathcal L(\mathcal H)(b)-\mathcal L(\mathcal H)(a)\}}
+{E\{(D\wedge b)-(D\wedge a)\}}.
+\end{equation}
+
+This quantity represents the average loss per unit time alive
+within the interval $(a,b]$. The same formulation applies to both
+recurrent and nonrecurrent settings, with the choice of denominator
+reflecting the scientific objective.
+
+Let $\ell^{(g)}$ denote a while-alive loss rate in group $g$,
+which may correspond to:
+(i) the standard while-alive loss rate $\ell^{(g)}(\tau)$,
+(ii) the event-free version $\ell^{(g)}_{EF}(\tau)$ for nonrecurrent events, or
+(iii) a window-specific rate $\ell^{(g)}(a,b)$.
+
+We can measure the effect size of treatment $g$ as compared to the control by the loss rate ratio:
+\begin{equation}\tag{5}
+r^{(g)}=\frac{\ell^{(g)}}{\ell^{(0)}},
+\end{equation}
+where values less than one indicate a lower event rate in group $g$
+relative to the reference group.
+
+
+### Tests
+
+For comparing loss rates across \(J\) groups, we consider the null hypothesis
+\begin{equation}\tag{6}
+H_0: \ell^{(0)} = \ell^{(1)} = \cdots = \ell^{(J-1)},
+\end{equation}
+where \(\ell^{(g)}\) may denote any of the while-alive estimands introduced above
+(e.g., overall, event-free, or window-specific rates).
+
+For each comparison interval, inference is conducted on the vector of
+log loss rate ratios relative to a reference group, 
+$\bigl\{\log r^{(1)}, \ldots, \log r^{(J-1)}\bigr\}^{\top}$,
+which is tested using a Wald-type chi-square test with \((J-1)\) degrees of freedom.
+
+Pairwise comparisons between groups can also be performed via Wald tests,
+and confidence intervals for loss rate ratios are constructed on the log scale
+and exponentiated. These procedures are implemented in the `summary()` function,
+which reports interval-specific estimates, standard errors,
+confidence intervals, and hypothesis test results.
+
+
+Optionally, we can jointly test the equality of the loss rate
+and its corresponding time scale across groups:
+\begin{equation}\tag{7}
+H_0:\;
+\ell^{(0)} = \ell^{(1)} = \cdots = \ell^{(J-1)}
+\quad \text{and} \quad
+\mu^{(0)} = \mu^{(1)} = \cdots = \mu^{(J-1)},
+\end{equation}
+where \(\mu^{(g)}\) denotes the expected time scale associated with
+\(\ell^{(g)}\), such as the restricted mean survival time
+\(E(D^{(g)} \wedge \tau)\), the restricted mean event-free time
+\(E(\tilde{T}^{(g)} \wedge \tau)\), or their window-specific analogues.
+
+This joint hypothesis is tested using a Wald-type chi-square test
+with \(2(J-1)\) degrees of freedom.
+
+The joint test can be requested by setting `joint.test = TRUE`
+in the `summary()` function.
+
+
+
+## BASIC SYNTAX
+
+### Data fitting and summarization
+The main function for fitting the data is `LRfit()`. To use the function, the input data must be 
+in the long format. Specifically, we need an `id` variable containing
+the unique subject identifiers, a `time` variable containing follow-up or event times,
+a `status` variable labeling the event type (`status=1` for event, `=2` for death,
+and `=0` for censoring), and a *categorical* (either binary or multiclass) `trt`
+variable for the treatment arm.
+
+By default, `LRfit()` analyzes recurrent events using the unweighted loss function,
+that is, \(w_m(t)\equiv 1\) and \(w_m^D(t)\equiv 0\) in (1):
+```{r,eval=FALSE}
+obj <- LRfit(id, time, status, trt)
+```
+
+Alternatively, we can add the `Dweight` argument to specify a non-zero (constant) $w^D$
+for death. More generally, user-defined weight functions can be supplied through the
+arguments `wH` and `wD`. For example, the default unweighted event-rate analysis is
+equivalent to
+```{r,eval=FALSE}
+obj <- LRfit(id, time, status, trt, Dweight = 0)
+```
+and also to
+```{r,eval=FALSE}
+# define w_m(t)
+wH <- function(t, m) return(1)
+
+# define w^D(t)
+wD <- function(t) return(0)
+
+obj <- LRfit(id, time, status, trt, wH = wH, wD = wD)
+```
+
+To analyze nonrecurrent events, set `rec=FALSE`, in which case only the first event
+from each subject is used:
+```{r,eval=FALSE}
+obj_nr <- LRfit(id, time, status, trt, rec = FALSE)
+```
+
+The returned object contains descriptive summaries, group-specific loss rate estimates,
+and standard errors. Printing the fitted object displays summary statistics and the
+estimated loss rates for each group.
+
+To obtain inferential results, use
+```{r,eval=FALSE}
+summary(obj)
+```
+
+A fixed horizon or user-specified intervals can be requested through tau or window:
+```{r,eval=FALSE}
+summary(obj, tau = 4)
+summary(obj, window = c(2, 4))
+```
+
+This reports interval-specific Wald-type inference for the log loss rates, pairwise
+comparisons with respect to the reference group, and the $(J−1)$-df overall test
+of group difference in loss rate. The reference group can be changed with the `ref=`
+argument:
+```{r,eval=FALSE}
+summary(obj, ref = 0)
+```
+
+To request the optional joint test, use
+```{r,eval=FALSE}
+summary(obj, joint.test = TRUE)
+```
+
+### Plotting
+The `plot()` method provides several graphical displays depending on the arguments used.
+
+To plot the estimated survival-completed cumulative loss curves, use
+```{r,eval=FALSE}
+plot(obj, conf = TRUE)
+```
+This by default plots the group-specific curves for all treatment groups. 
+The option `conf=TRUE` adds 95% confidence limits. 
+To restrict the display to selected groups, use the `group=` argument. 
+Group colors can be customized through `group.col`.
+
+To obtain interval-specific displays, specify either a fixed horizon through `tau`
+or comparison intervals through `window`. In this case, `plot()` produces an
+error-bar plot of the estimated loss rates (or loss rate ratios when `ref` is specified),
+rather than cumulative loss curves.
+
+For example, to plot loss rates up to a fixed time point, use
+```{r,eval=FALSE}
+plot(obj, tau = 4, conf = TRUE)
+```
+
+To plot loss rates over user-specified intervals, use
+```{r,eval=FALSE}
+plot(obj, window = c(2, 4), conf = TRUE)
+```
+
+To plot loss rate ratios relative to a reference group, use
+```{r,eval=FALSE}
+plot(obj, tau = 4, ref = 0, conf = TRUE)
+plot(obj, window = c(2, 4), ref = 0, conf = TRUE)
+```
+With ref specified, the plot shows loss rate ratios relative to the reference group.
+
+Additional graphical arguments can also be supplied to customize the display.
+
+
+
+## AN EXAMPLE WITH THE HF-ACTION TRIAL
+
+### Data description
+The Heart Failure: A Controlled Trial Investigating Outcomes of Exercise Training
+(HF-ACTION) study was conducted between 2003--2007 to investigate whether
+adding exercise training to usual care improves cardiovascular outcomes
+in patients with chronic heart failure (O'Connor et al., 2009).
+
+The `WA` package provides two datasets from a high-risk subgroup of 741
+nonischemic patients with baseline cardiopulmonary test duration less than
+or equal to 12 minutes.
+
+```{r setup}
+library(WA)
+head(hfaction_cpx12)
+head(hfaction_SAA_cpx12)
+```
+Both datasets are in a format suitable for `LRfit()`, with variables
+`id`, `time`, `status`, and `trt`. The `time` variable is measured in years,
+and `trt=0` and `trt=1` correspond to usual care and exercise training,
+respectively.
+
+In `hfaction_cpx12`, `status=1` represents hospitalization (recurrent events),
+whereas in `hfaction_SAA_cpx12`, `status=1` represents serious adverse
+arrhythmic events (SAAs), which are typically analyzed in a nonrecurrent setting.
+In both datasets, `status=2` denotes death and `status=0` denotes censoring.
+
+
+### Recurrent event analysis
+#### Graphical analysis
+First, consider the unweighted while-alive hospitalization rate,
+where each hospitalization contributes equally and death is not assigned additional weight.
+```{r}
+dat <- hfaction_cpx12
+obj <- LRfit(dat$id, dat$time, dat$status, dat$trt)
+# print descriptive summary
+obj
+```
+
+Let’s plot the estimated group-specific survival-completed cumulative frequency.
+```{r,fig.align='center',fig.width=7.2,fig.height=4.5}
+plot(obj, conf=TRUE, xlab="Time (years)", xlim=c(0,3.5), ylim=c(0,3))
+```
+
+This closely reproduces the pattern reported in Figure 3 of Mao (2022).
+We can see that the curve in the exercise training arm is substantially
+lower than that in the usual care arm, with only slightly overlapping 95% confidence intervals at $\tau=3.5$ years. This suggests a beneficial treatment effect on the while-alive hospitalization rate.
+
+#### Estimation and inference
+Formal analysis results at $\tau=3.5$ years can be obtained through
+```{r}
+summary(obj, tau=3.5, joint.test=TRUE)
+```
+Besides the function call, the first part of the output reports inference for the log-loss rate: 
+$log \ell^{(0)}(\tau)$ (Ref) and $\log r^{(1)}(\tau) = \log\ell^{(1)}(\tau)-\log \ell^{(0)}(\tau)$ (Group 1 vs 0). 
+We can see that the two-sided $z$-test on the log-loss rate ratio yields a $p$-value of 0.033, 
+which, of course, agrees with the $p$-value of the 1-df chi-square test of (6) since there are only two groups. 
+
+Further below is a table for the point and interval estimates for the loss rate ratio: 0.835 with 95% confidence interval (0.707, 0.985). This implies that exercise training reduces hospitalization by approximately 1−0.835=16.5% per year alive compared to usual care by year 3.5.
+
+Because `joint.test = TRUE` is specified, the output also includes inference for the associated time scale and the joint test. The resulting 2-df test yields a $p$-value of 0.014, suggesting a significant overall treatment effect on hospitalization and survival jointly.
+
+As supplemental analysis, we consider a weighted composite loss in (1) with $w_m(t)≡1$
+ and $w^D_m(t)≡2$. This is implemented by
+```{r}
+# fit the data using the weighted composite loss
+obj2<-LRfit(dat$id, dat$time, dat$status, dat$trt, Dweight=2)
+# summarize the results at tau=3.5 years
+summary(obj2, tau=3.5)
+```
+This shows a significant treatment effect on the weighted composite event rate ($p$-value 0.015), 
+consistent with the conclusion drawn from the earlier analysis.
+
+
+
+### Nonrecurrent event analysis
+We now analyze serious adverse arrhythmic events (SAAs), which are treated as nonrecurrent events, 
+where only the first occurrence is considered for each subject.
+
+```{r}
+dat2 <- hfaction_SAA_cpx12
+obj_nr <- LRfit(dat2$id, dat2$time, dat2$status, dat2$trt, rec=FALSE)
+obj_nr
+```
+
+In the usual care group, 50 events and 54 deaths were observed, with a median follow-up of 2.27 years, whereas in the exercise training group, 42 events and 42 deaths were observed, with a median follow-up of 2.34 years. 
+
+The estimated loss rates in the usual care and exercise training groups were 0.054 and 0.039 per year, respectively, indicating a lower frequency of SAA occurrence in the exercise training group relative to event-free time.
+
+
+#### Graphical analysis
+
+We begin by visualizing the while-alive loss rate over the full follow-up period.
+
+```{r,fig.align='center',fig.width=7.2,fig.height=4}
+plot(obj_nr, tau = 4, conf = TRUE,
+     xlab = "Follow-up time (years)")
+```
+
+The plot shows a lower loss rate in the exercise training group compared to the usual care group, with overlapping confidence intervals.
+
+#### Estimation and inference
+
+Formal analysis over a fixed horizon can be conducted using the `summary()` function:
+```{r}
+summary(obj_nr, tau = 4)
+```
+
+The structure of the output is the same as in the recurrent event analysis. In contrast to the recurrent event setting, where the loss rate is defined relative to the time alive, the nonrecurrent analysis evaluates the occurrence of the first event relative to event-free time. As a result, the estimated loss rate reflects the frequency of SAA occurrence per unit time that individuals remain both alive and at risk for the event.
+
+The estimated loss rate ratio is less than 1, suggesting a lower frequency of SAA occurrence in the
+exercise training group compared to usual care. Although the confidence interval includes 1, the results are consistent with a potential reduction in event occurrence when evaluated relative to event-free time.
+
+
+#### Window-specific analysis
+
+To examine how the event rate evolves over time, we consider window-specific summaries over the intervals (0,2] and (2,4].
+
+```{r}
+summary(obj_nr, window = c(2, 4))
+```
+
+```{r,fig.align='center',fig.width=7.2,fig.height=4}
+plot(obj_nr, window = c(2, 4), ref = 0, conf = TRUE)
+```
+
+The estimated loss rate ratio is closer to 1 during the early follow-up period, suggesting a smaller difference between treatment groups. In contrast, a larger relative reduction is observed during the later period.
+
+These results indicate that the effect of treatment on event occurrence may vary over time. However, the estimates in later intervals should be interpreted with caution, as fewer individuals remain under observation and censoring becomes more influential.

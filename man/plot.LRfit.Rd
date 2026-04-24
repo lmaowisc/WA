@@ -2,20 +2,28 @@
 % Please edit documentation in R/generic.R
 \name{plot.LRfit}
 \alias{plot.LRfit}
-\title{Plot the estimated survival-completed cumulative loss curve}
+\title{Plot method for LRfit objects}
 \usage{
 \method{plot}{LRfit}(
   x,
+  tau = NULL,
+  window = NULL,
+  ref = NULL,
   group = NULL,
-  conf = FALSE,
+  group.col = NULL,
+  conf = NULL,
   main = NULL,
   xlim = NULL,
   ylim = NULL,
-  xlab = "Follow-up time",
-  ylab = "Survival-completed cumulative loss",
-  group.col = NULL,
-  conf.lty = 3,
-  lwd = 2,
+  xlab = NULL,
+  ylab = NULL,
+  conf.lty = NULL,
+  size = NULL,
+  shape = NULL,
+  lwd = NULL,
+  dodge = NULL,
+  font.size = NULL,
+  level = 0.95,
   legend = TRUE,
   ...
 )
@@ -23,57 +31,75 @@
 \arguments{
 \item{x}{An object returned by \code{\link{LRfit}}.}
 
-\item{group}{Specifies the group to be plotted.}
+\item{tau}{Optional scalar evaluation horizon.}
 
-\item{conf}{If TRUE, 95\% confidence limits for the target curve are overlaid.}
+\item{window}{Optional numeric vector defining comparison intervals.}
+
+\item{ref}{Optional reference group. If specified, the plot shows
+loss rate ratios relative to the reference group.}
+
+\item{group}{Treatment groups to be plotted. Defaults to all groups.}
+
+\item{group.col}{A vector of colors for the plotted groups.
+Its length must be at least the number of displayed groups.}
+
+\item{conf}{Logical; if \code{TRUE}, add confidence intervals.}
 
 \item{main}{A main title for the plot.}
 
-\item{xlim}{The x limits of the plot.}
+\item{xlim, ylim}{Axis limits.}
 
-\item{ylim}{The y limits of the plot.}
+\item{xlab, ylab}{Axis labels.}
 
-\item{xlab}{A label for the x axis, defaults to a description of x.}
+\item{conf.lty}{Line type for confidence intervals.}
 
-\item{ylab}{A label for the y axis, defaults to a description of y.}
+\item{size}{Point size for the error bar plot.}
 
-\item{group.col}{A vector of colors for the group-specific curves; must be commensurate
-with the number of groups.}
-
-\item{conf.lty}{Line type for the confidence limits if \code{conf=TRUE}.}
+\item{shape}{Point shape for the error bar plot.}
 
 \item{lwd}{Line width.}
 
-\item{legend}{If TRUE, a crude legend for the group-specific curves will appear
-on the bottom right corner of the graph.}
+\item{dodge}{Horizontal dodge width for grouped error bar plots.}
 
-\item{...}{Other arguments that can be passed to the underlying \code{plot} method.}
+\item{font.size}{Base font size for the ggplot theme.}
+
+\item{level}{Confidence level for interval estimation. Default is \code{0.95}.}
+
+\item{legend}{Logical; if \code{TRUE}, display the legend.
+The placement depends on the plot type:
+bottom right corner of the graph for cumulative-loss curves
+and bottom for interval-specific ggplot displays.
+If \code{FALSE}, no legend is shown.}
+
+\item{...}{Additional arguments passed to the underlying plotting function.}
 }
 \value{
-No return value, called for side effects.
+A plot is produced. For cumulative loss curves, the function is called
+for its side effects. For interval-specific plots, a ggplot object is returned.
 }
 \description{
-Plot the estimated survival-completed cumulative loss (while-alive
-loss rate times the length of follow-up) as a function of
-the time horizon.
+Plot results from while-alive loss rate analysis.
+Depending on the arguments, this function produces either
+survival-completed cumulative loss curves or interval-specific
+point estimates with confidence intervals. If \code{tau} or
+\code{window} is specified, interval-specific plots are produced.
 }
 \examples{
-# load the HF-ACTION trial data
-head(hfaction_cpx12)
-# fit the data
-dat<-hfaction_cpx12
-obj<-LRfit(dat$id,dat$time,dat$status,dat$trt)
-# print the event numbers by group
-obj
-# summarize the inference results for tau=3.5 years
-# with joint test with RMST
-summary(obj,tau=3.5,joint.test=TRUE)
-# plot the estimated survival-completed cumulative loss
-# by group, with 95\% confidence intervals
-plot(obj,conf=TRUE,xlab="Time (years)",xlim=c(0, 3.5),ylim=c(0,3),
-    ylab="Survival-completed cumulative frequency")
+data(hfaction_cpx12)
+dat <- hfaction_cpx12
+obj <- LRfit(dat$id, dat$time, dat$status, dat$trt)
+
+# cumulative loss curves
+plot(obj, conf = TRUE)
+
+# interval-specific loss rates
+plot(obj, window = c(2, 4))
+
+# interval-specific loss rate ratios
+plot(obj, window = c(2, 4), ref = 0)
+
 }
 \seealso{
-\code{\link{LRfit}}, \code{\link{summary.LRfit}}.
+\code{\link{LRfit}}, \code{\link{summary.LRfit}},
+\code{\link{print.LRfit}}
 }
-\keyword{LRfit}

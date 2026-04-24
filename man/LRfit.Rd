@@ -2,58 +2,54 @@
 % Please edit documentation in R/functions.R
 \name{LRfit}
 \alias{LRfit}
-\title{Estimate the while-alive loss (event) rate}
+\title{Estimate the while-alive loss rate}
 \usage{
-LRfit(id, time, status, trt, Dweight = 0, wH = NULL, wD = NULL)
+LRfit(id, time, status, trt, Dweight = 0, wH = NULL, wD = NULL, rec = TRUE)
 }
 \arguments{
 \item{id}{A vector of id variable.}
 
 \item{time}{A vector of follow-up times.}
 
-\item{status}{A vector of event type variable; 1 = recurrent event, 2 = death,
-and 0 = censoring.}
+\item{status}{A vector of event indicators:
+\code{0 = censoring}, \code{1 = event}, \code{2 = death}.}
 
-\item{trt}{A vector of categorical (binary or multiclass)
-variable for treatment group.}
+\item{trt}{A vector indicating treatment group (binary or multiclass).}
 
-\item{Dweight}{A non-negative weight for death relative to the
-recurrent event; Default is 0.}
+\item{Dweight}{A non-negative weight for death relative to the event.
+Used only when \code{wD} is not supplied. Default is 0.}
 
-\item{wH}{A function of \eqn{t} and \eqn{m} to weight recurrent event;
-\eqn{t}: time; \eqn{m}: existing number of recurrent event; Default is
-the constant function of 1.}
+\item{wH}{A function of \eqn{t} and \eqn{m} to weight recurrent events;
+\eqn{t}: time, \eqn{m}: number of previous events.
+Default is a constant function equal to 1.}
 
-\item{wD}{A function of \eqn{t} and \eqn{m} to weight death;
-\eqn{t}: time; \eqn{m}: existing number of recurrent event; Default is
-the constant function of 0.}
+\item{wD}{A function of \eqn{t} to weight death.
+Default is a constant function equal to \code{Dweight}.}
+
+\item{rec}{Logical; if \code{TRUE}, allow recurrent events.
+If \code{FALSE}, only the first event per subject is used (non-recurrent setting).}
 }
 \value{
-An object of class \code{LRfit}. See \code{\link{LRfit.object}}
-for details.
+An object of class \code{LRfit}, a list with components
+\code{content} and \code{call}. The \code{content} component stores
+group-specific fitted quantities and helper functions used by
+downstream methods.
 }
 \description{
 Estimate and make inference on the while-alive loss (or event) rate
 across \eqn{J} groups under a user-specified loss function
 }
 \examples{
-# load the HF-ACTION trial data
-head(hfaction_cpx12)
-# fit the data
-dat<-hfaction_cpx12
-obj<-LRfit(dat$id,dat$time,dat$status,dat$trt)
-# print the event numbers by group
-obj
-# summarize the inference results for tau=3.5 years
-# with joint test with RMST
-summary(obj,tau=3.5,joint.test=TRUE)
-# plot the estimated survival-completed cumulative loss
-# by group, with 95\% confidence intervals
-plot(obj,conf=TRUE,xlab="Time (years)",xlim=c(0, 3.5),ylim=c(0,3),
-    ylab="Survival-completed cumulative frequency")
+data(hfaction_cpx12)
+dat <- hfaction_cpx12
+obj <- LRfit(dat$id, dat$time, dat$status, dat$trt)
+print(obj)
+summary(obj, tau = 4)
+plot(obj, window = c(2, 4))
+
 }
 \seealso{
-\code{\link{LRfit.object}},
-\code{\link{summary.LRfit}}, \code{\link{plot.LRfit}}.
+\code{\link{print.LRfit}}, \code{\link{plot.LRfit}},
+\code{\link{summary.LRfit}}
 }
 \keyword{LRfit}
